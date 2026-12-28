@@ -159,22 +159,15 @@ func (fsio *Fsio) ListFilesRecursively(path string) []string {
 		if file.IsDir() {
 			return nil
 		}
-		filenames = append(filenames, fpath)
+		rel, err := filepath.Rel(path, fpath)
+		if err != nil {
+			return err
+		}
+		filenames = append(filenames, filepath.ToSlash(rel))
 		return nil
 	})
 
-	return fsio.removeRelativePathFromFilenames(filenames, path+"/")
-}
-
-func (fsio *Fsio) removeRelativePathFromFilenames(filenames []string, path string) []string {
-	converted := make([]string, 0)
-	if strings.HasPrefix(path, "./") {
-		path = strings.TrimPrefix(path, "./")
-	}
-	for _, filename := range filenames {
-		converted = append(converted, strings.TrimPrefix(filename, path))
-	}
-	return converted
+	return filenames
 }
 
 func (fsio *Fsio) ReadStream(path string) *os.File {

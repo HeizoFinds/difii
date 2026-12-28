@@ -2,6 +2,7 @@ package cli
 
 import (
 	"fmt"
+	"path/filepath"
 	"testing"
 
 	"github.com/enuesaa/difii/pkg/repository"
@@ -47,12 +48,34 @@ func TestSummaryDiffsCount(t *testing.T) {
 	}
 }
 
+func TestSummaryOnlyNestedFile(t *testing.T) {
+	workDir, err := filepath.Abs("../../testdata/tourism-a")
+	assert.NoError(t, err)
+	compareDir, err := filepath.Abs("../../testdata/tourism-nested-files")
+	assert.NoError(t, err)
+
+	sep := string(filepath.Separator)
+	nested := filepath.Join("nested", "main.md")
+	for _, only := range []string{nested, "." + sep + nested} {
+		repos := repository.NewMock()
+		cmd := New(repos)
+		cmd.SetArgs([]string{workDir, compareDir + sep, "--only", only})
+		assert.NoError(t, cmd.Execute())
+		assert.Equal(t, "-0 +2 diffs in nested/main.md \n", repos.Log.(*repository.LogMock).Out, only)
+	}
+}
+
 func TestSummaryForMultiFiles(t *testing.T) {
 	cases := []struct {
 		workDir    string
 		compareDir string
 		diff       string
 	}{
+		{
+			workDir:    "../../testdata/tourism-a/",
+			compareDir: "../../testdata/tourism-nested-files/",
+			diff:       "-0 +0 diffs in main.md \n-0 +2 diffs in nested/main.md ",
+		},
 		{
 			workDir:    "../../testdata/tourism-a",
 			compareDir: "../../testdata/tourism-filename-changed",

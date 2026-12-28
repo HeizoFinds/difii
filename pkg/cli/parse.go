@@ -2,6 +2,7 @@ package cli
 
 import (
 	"errors"
+	"path/filepath"
 
 	"github.com/enuesaa/difii/pkg/repository"
 	"github.com/spf13/cobra"
@@ -56,6 +57,9 @@ func ParseArgs(cmd *cobra.Command, args []string) CliInput {
 		compareDir = args[1]
 	}
 	includes, _ := cmd.Flags().GetStringSlice("only")
+	for i, filename := range includes {
+		includes[i] = filepath.ToSlash(filepath.Clean(filename))
+	}
 	interactive, _ := cmd.Flags().GetBool("interactive")
 	inspect, _ := cmd.Flags().GetBool("inspect")
 
